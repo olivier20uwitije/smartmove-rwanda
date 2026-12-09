@@ -1,0 +1,3 @@
+﻿.sm-page-my-tickets { min-width: 0; }
+.sm-page-my-tickets .sm-page-hero-photo { border-radius: 18px; overflow: hidden; }
+.sm-page-my-tickets .sm-page-hero-photo img { width:100%; height:100%; object-fit:cover; display:block; }

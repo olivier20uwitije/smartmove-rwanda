@@ -1,0 +1,3 @@
+﻿.sm-page-register-staff { min-width: 0; }
+.sm-page-register-staff .sm-page-hero-photo { border-radius: 18px; overflow: hidden; }
+.sm-page-register-staff .sm-page-hero-photo img { width:100%; height:100%; object-fit:cover; display:block; }

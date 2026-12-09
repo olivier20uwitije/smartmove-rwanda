@@ -1,0 +1,21 @@
+﻿.sm-contact { background:#f5f7fa; }
+.sm-contact-hero{position:relative;overflow:hidden;background:#172337;}
+.sm-contact-hero__bg{position:absolute;inset:0;} .sm-contact-hero__bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(.85);} .sm-contact-hero__overlay{position:absolute;inset:0;background:linear-gradient(100deg,rgba(23,35,55,.9),rgba(23,35,55,.68) 45%,rgba(23,35,55,.4));}
+.sm-contact-hero__inner{position:relative;padding:3.25rem 0 4.5rem;}
+.sm-contact-kicker{display:inline-flex;gap:.5rem;align-items:center;color:#ffb87a;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;}
+.sm-contact-title{margin:.9rem 0 0;color:#fff;font-size:clamp(2rem,4vw,3.2rem);line-height:1.1;font-weight:800;letter-spacing:-.02em;}
+.sm-contact-lead{margin-top:.9rem;max-width:700px;color:#d7e1ee;line-height:1.8;}
+.sm-contact-body{padding:3.5rem 0 4rem;}
+.sm-contact-grid{display:grid;gap:1.5rem;} @media(min-width:1024px){.sm-contact-grid{grid-template-columns:.9fr 1.1fr;align-items:start;}}
+.sm-contact-card{background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:1.25rem;box-shadow:0 10px 28px -16px rgba(23,35,55,.18);}
+.sm-contact-info{display:grid;gap:.9rem;margin-top:1.25rem;}
+.sm-contact-info__item{display:flex;gap:.85rem;align-items:flex-start;padding:1rem;border-radius:16px;background:#fff;border:1px solid #e5e7eb;}
+.sm-contact-info__icon{width:40px;height:40px;border-radius:12px;background:#fff3eb;color:#ff6a00;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.sm-contact-info__label{margin:0;font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#667085;}
+.sm-contact-info__value{margin:.25rem 0 0;font-size:.92rem;font-weight:700;color:#172337;}
+.sm-contact-info__note{margin:.2rem 0 0;font-size:.75rem;color:#667085;}
+.sm-contact-photo{margin-top:1.25rem;border-radius:20px;overflow:hidden;min-height:220px;position:relative;}
+.sm-contact-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.sm-contact-form{background:#fff;border:1px solid #e5e7eb;border-radius:24px;padding:1.5rem;box-shadow:0 16px 40px -20px rgba(23,35,55,.18);} @media(min-width:640px){.sm-contact-form{padding:2rem;}}
+.sm-contact-form h2{margin:0;font-size:1.5rem;font-weight:800;color:#172337;}
+.sm-contact-form p{color:#667085;}

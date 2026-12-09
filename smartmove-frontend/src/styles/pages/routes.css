@@ -1,0 +1,24 @@
+﻿.sm-routes { background:#f5f7fa; min-height:100%; }
+.sm-routes-hero { position:relative; background:#172337; overflow:hidden; }
+.sm-routes-hero__bg{position:absolute;inset:0;} .sm-routes-hero__bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.56) saturate(.85);} .sm-routes-hero__overlay{position:absolute;inset:0;background:linear-gradient(100deg,rgba(23,35,55,.9),rgba(23,35,55,.68) 45%,rgba(23,35,55,.4));}
+.sm-routes-hero__inner{position:relative;padding:3.25rem 0 4.75rem;}
+.sm-routes-kicker{display:inline-flex;gap:.5rem;align-items:center;color:#ffb87a;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;}
+.sm-routes-title{margin:.9rem 0 0;color:#fff;font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.1;font-weight:800;letter-spacing:-.02em;}
+.sm-routes-lead{margin-top:.9rem;max-width:720px;color:#d7e1ee;line-height:1.75;}
+.sm-routes-body{padding:0 0 4rem;}
+.sm-routes-search{margin-top:-2.25rem;position:relative;z-index:2;}
+.sm-routes-panel{margin-top:1.5rem;}
+.sm-routes-toolbar{display:flex;flex-direction:column;gap:1rem;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;}
+@media(min-width:768px){.sm-routes-toolbar{flex-direction:row;align-items:flex-end;}}
+.sm-routes-count{margin:0;font-size:1.35rem;font-weight:800;color:#172337;font-family:"Plus Jakarta Sans",Inter,sans-serif;}
+.sm-routes-sub{margin-top:.35rem;color:#667085;font-size:.9rem;}
+.sm-routes-notice{margin:1rem 0;display:flex;gap:.7rem;align-items:flex-start;padding:.9rem 1rem;border-radius:14px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:.82rem;line-height:1.6;}
+.sm-routes-grid{display:grid;gap:1rem;grid-template-columns:1fr;}
+@media(min-width:900px){.sm-routes-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(min-width:1280px){.sm-routes-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.sm-routes-feature{margin-top:1.5rem;display:grid;border-radius:20px;overflow:hidden;background:#fff;border:1px solid #e5e7eb;box-shadow:0 10px 28px -16px rgba(23,35,55,.18);}
+@media(min-width:900px){.sm-routes-feature{grid-template-columns:320px 1fr;}}
+.sm-routes-feature__media{min-height:200px;} .sm-routes-feature__media img{width:100%;height:100%;object-fit:cover;display:block;}
+.sm-routes-feature__body{padding:1.5rem;display:flex;flex-direction:column;justify-content:center;}
+.sm-routes-feature__title{margin:0;font-size:1.2rem;font-weight:800;color:#172337;}
+.sm-routes-feature__text{margin-top:.55rem;color:#667085;line-height:1.75;font-size:.92rem;max-width:680px;}

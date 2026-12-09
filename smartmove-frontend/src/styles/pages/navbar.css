@@ -1,0 +1,25 @@
+﻿.sm-nav { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); border-bottom: 1px solid #e5e7eb; }
+.sm-nav__topbar { background:#172337; color:#d7e1ee; font-size:11px; }
+.sm-nav__topbar-inner { min-height:36px; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.4rem 0; }
+.sm-nav__topbar-right { display:inline-flex; align-items:center; gap:.4rem; color:#ffccb0; font-weight:600; }
+@media (max-width: 640px){ .sm-nav__topbar-inner{ justify-content:center; text-align:center; } .sm-nav__topbar-right{ display:none; } }
+.sm-nav__main { min-height:76px; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+@media (min-width:1024px){ .sm-nav__main{ min-height:84px; } }
+.sm-nav__links { display:none; align-items:center; gap:.25rem; }
+@media (min-width:1024px){ .sm-nav__links{ display:flex; } }
+.sm-nav__link { padding:.7rem .9rem; border-radius:10px; font-size:.88rem; font-weight:700; color:#475569; transition: all 160ms ease; text-decoration:none; }
+.sm-nav__link:hover { color:#172337; background:#f8fafc; }
+.sm-nav__link.is-active { color:#ff6a00; background:#fff7f2; }
+.sm-nav__actions { display:none; align-items:center; gap:.65rem; }
+@media (min-width:1024px){ .sm-nav__actions{ display:flex; } }
+.sm-nav__mobile-toggle { display:inline-flex; width:42px; height:42px; align-items:center; justify-content:center; border-radius:12px; border:1px solid #dbe3ee; background:#fff; color:#172337; }
+@media (min-width:1024px){ .sm-nav__mobile-toggle{ display:none; } }
+.sm-nav__mobile { border-top:1px solid #e5e7eb; background:#fff; padding: .75rem 0 1rem; }
+@media (min-width:1024px){ .sm-nav__mobile{ display:none; } }
+.sm-nav__mobile-links { display:flex; flex-direction:column; gap:.25rem; }
+.sm-nav__mobile-link { padding:.85rem .9rem; border-radius:12px; font-size:.92rem; font-weight:700; color:#475569; text-decoration:none; }
+.sm-nav__mobile-link:hover { background:#f8fafc; color:#172337; }
+.sm-nav__mobile-link.is-active { background:#fff7f2; color:#ff6a00; }
+.sm-nav__mobile-actions { margin-top:.9rem; display:grid; grid-template-columns:1fr 1fr; gap:.75rem; padding-top:.9rem; border-top:1px solid #eef2f6; }
+.sm-nav__mobile-note { margin-top:.9rem; text-align:center; font-size:.75rem; color:#667085; }
+.sm-nav__mobile-note a { color:#ff6a00; font-weight:700; text-decoration:none; }

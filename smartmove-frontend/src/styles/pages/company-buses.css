@@ -1,0 +1,8 @@
+﻿.sm-company-buses-hero { margin-bottom:1.25rem; display:grid; border-radius:22px; overflow:hidden; background:#fff; border:1px solid #e5e7eb; box-shadow:0 10px 28px -16px rgba(23,35,55,.16); }
+@media(min-width:900px){ .sm-company-buses-hero { grid-template-columns: 280px 1fr; } }
+.sm-company-buses-hero__media { min-height:170px; }
+.sm-company-buses-hero__media img { width:100%; height:100%; object-fit:cover; display:block; }
+.sm-company-buses-hero__body { padding:1.25rem 1.4rem; display:flex; flex-direction:column; justify-content:center; }
+.sm-company-buses-hero__kicker { font-size:.68rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#ff6a00; }
+.sm-company-buses-hero__title { margin:.45rem 0 0; font-size:1.3rem; font-weight:800; color:#172337; font-family:"Plus Jakarta Sans",Inter,sans-serif; }
+.sm-company-buses-hero__text { margin:.45rem 0 0; color:#667085; line-height:1.7; font-size:.9rem; max-width:720px; }

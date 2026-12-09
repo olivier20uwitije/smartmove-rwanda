@@ -1,0 +1,76 @@
+﻿@import "./styles/page-system.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --sm-orange: #ff6a00;
+    --sm-orange-dark: #e85f00;
+    --sm-navy: #172337;
+    --sm-navy-soft: #26384d;
+    --sm-white: #ffffff;
+    --sm-bg: #f5f7fa;
+    --sm-text: #222222;
+    --sm-muted: #667085;
+    --sm-border: #e5e7eb;
+    --sm-radius: 12px;
+    --sm-shadow: 0 10px 28px -12px rgba(23, 35, 55, 0.16);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans antialiased;
+    color: var(--sm-text);
+    background: #ffffff;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    color: var(--sm-navy);
+  }
+
+  img { max-width: 100%; }
+
+  ::selection {
+    background: #ffd6b8;
+    color: #172337;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sm-orange);
+    outline-offset: 2px;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.65;
+  }
+}
+
+@layer utilities {
+  .bg-grid-pattern {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

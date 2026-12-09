@@ -1,0 +1,44 @@
+{
+  "name": "smartmove-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SmartMove Rwanda bus ticketing and passenger transport management backend",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch-path=src src/server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:pull": "prisma db pull",
+    "prisma:format": "prisma format",
+    "prisma:validate": "prisma validate",
+    "seed:rbac": "node scripts/seed-rbac.mjs",
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "seed": "npm run seed:rbac && npm run seed:demo",
+    "verify:rbac": "node scripts/verify-rbac.mjs",
+    "migrate:phase2": "node scripts/migrate-phase2.mjs",
+    "migrate:fleet": "node scripts/migrate-fleet.mjs",
+    "migrate:invitations": "node scripts/migrate-invitation-email.mjs",
+    "migrate:payments": "node scripts/migrate-payment-gateway.mjs",
+    "bootstrap:super-admin": "node scripts/bootstrap-super-admin.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.2.1",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.10.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^6.10.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "prisma": "^6.2.1"
+  }
+}

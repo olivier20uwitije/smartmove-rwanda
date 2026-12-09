@@ -1,0 +1,49 @@
+﻿# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+logs/
+
+# Dependencies / builds
+node_modules/
+dist/
+dist-ssr/
+build/
+coverage/
+
+# Environment and secrets (never commit)
+.env
+.env.*
+*.env
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# Local/runtime artifacts
+_backend_start.err.log
+_backend_start.out.log
+_dbcheck.mjs
+smartmove-backend/uploads/
+uploads/
+
+# Database dumps/backups (may contain personal data)
+*.sql
+*.dump
+*.bak
+*.backup
+
+# Prisma local artifacts
+smartmove-backend/prisma/*.db
+smartmove-backend/prisma/*.db-journal

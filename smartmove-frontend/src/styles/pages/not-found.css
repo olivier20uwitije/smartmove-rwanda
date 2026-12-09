@@ -1,0 +1,12 @@
+﻿.sm-notfound { min-height: calc(100vh - 76px); display:grid; place-items:center; padding:2rem 0; background:#f5f7fa; }
+.sm-notfound__card { width:100%; max-width:980px; display:grid; overflow:hidden; border-radius:28px; background:#fff; border:1px solid #e5e7eb; box-shadow:0 20px 50px -24px rgba(23,35,55,.22); }
+@media(min-width:900px){ .sm-notfound__card{ grid-template-columns: 1fr 1fr; } }
+.sm-notfound__media { min-height:280px; position:relative; }
+.sm-notfound__media img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.sm-notfound__media::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(23,35,55,.1), rgba(23,35,55,.35)); }
+.sm-notfound__body { padding:2rem; display:flex; flex-direction:column; justify-content:center; }
+@media(min-width:640px){ .sm-notfound__body{ padding:3rem; } }
+.sm-notfound__code{ margin:0; font-size:4.5rem; line-height:1; font-weight:800; color:#ff6a00; font-family:"Plus Jakarta Sans",Inter,sans-serif; }
+.sm-notfound__title{ margin:.9rem 0 0; font-size:2rem; line-height:1.15; font-weight:800; color:#172337; }
+.sm-notfound__text{ margin-top:.85rem; color:#667085; line-height:1.8; max-width:420px; }
+.sm-notfound__actions{ margin-top:1.5rem; display:flex; flex-wrap:wrap; gap:.75rem; }

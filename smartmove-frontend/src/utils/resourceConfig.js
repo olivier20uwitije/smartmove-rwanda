@@ -1,0 +1,258 @@
+const BOOKING_STATUS = ['PENDING', 'CONFIRMED', 'CANCELLED', 'REFUNDED', 'COMPLETED'];
+const SCHEDULE_STATUS = ['SCHEDULED', 'BOARDING', 'DEPARTED', 'ARRIVED', 'CANCELLED'];
+const TICKET_STATUS = ['VALID', 'USED', 'CANCELLED', 'REFUNDED'];
+const COMPLAINT_STATUS = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
+const REFUND_STATUS = ['REQUESTED', 'APPROVED', 'REJECTED', 'PROCESSED'];
+const PAYMENT_STATUS = ['PENDING', 'SUCCESS', 'FAILED', 'REFUNDED'];
+const SEVERITY = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+const BUS_STATUS = ['ACTIVE', 'INACTIVE', 'MAINTENANCE', 'PENDING', 'VERIFIED', 'REJECTED'];
+
+export const RESOURCE_CONFIG = {
+  users: {
+    title: 'Users',
+    description: 'Manage passengers, staff and dashboard accounts visible to your role.',
+    searchPlaceholder: 'Search name, email or phone',
+    columns: [
+      { key: 'fullName', label: 'User', type: 'primary', subKey: 'email' },
+      { key: 'role', label: 'Role' },
+      { key: 'company', label: 'Company' },
+      { key: 'phone', label: 'Phone' },
+      { key: 'isActive', label: 'Status', type: 'boolean', trueLabel: 'Active', falseLabel: 'Inactive' },
+      { key: 'createdAt', label: 'Joined', type: 'date' },
+    ],
+  },
+  companies: {
+    title: 'Companies',
+    description: 'Review transport operators, their fleets and verification status.',
+    searchPlaceholder: 'Search company, email or registration',
+    columns: [
+      { key: 'name', label: 'Company', type: 'primary', subKey: 'registrationNumber' },
+      { key: 'contactEmail', label: 'Contact', subKey: 'contactPhone' },
+      { key: 'address', label: 'Address' },
+      { key: 'buses', label: 'Fleet', type: 'count' },
+      { key: 'staff', label: 'Staff', type: 'count' },
+      { key: 'isVerified', label: 'Verification', type: 'boolean', trueLabel: 'Verified', falseLabel: 'Pending' },
+      { key: 'createdAt', label: 'Registered', type: 'date' },
+    ],
+  },
+  buses: {
+    title: 'Fleet',
+    description: 'Register buses, keep their documents current and track operational readiness.',
+    searchPlaceholder: 'Search plate, model, type, manufacturer or company',
+    filters: BUS_STATUS,
+    columns: [
+      { key: 'plateNumber', label: 'Bus', type: 'primary', subKey: 'model' },
+      { key: 'company', label: 'Company' },
+      { key: 'busType', label: 'Type' },
+      { key: 'capacity', label: 'Capacity', type: 'number' },
+      { key: 'seats', label: 'Seats', type: 'count' },
+      { key: 'schedules', label: 'Trips', type: 'count' },
+      { key: 'operationalStatus', label: 'Status', type: 'badge' },
+      { key: 'verificationStatus', label: 'Verification', type: 'badge' },
+      { key: 'createdAt', label: 'Added', type: 'date' },
+    ],
+  },
+  routes: {
+    title: 'Routes',
+    description: 'Routes served by your company or across the network.',
+    searchPlaceholder: 'Search origin or destination',
+    columns: [
+      { key: 'origin', label: 'Route', type: 'route', destinationKey: 'destination' },
+      { key: 'company', label: 'Company' },
+      { key: 'distanceKm', label: 'Distance', type: 'distance' },
+      { key: 'durationMinutes', label: 'Duration', type: 'duration' },
+      { key: 'schedules', label: 'Schedules', type: 'count' },
+      { key: 'stops', label: 'Stops', type: 'count' },
+      { key: 'isActive', label: 'Status', type: 'boolean', trueLabel: 'Active', falseLabel: 'Inactive' },
+    ],
+  },
+  schedules: {
+    title: 'Schedules',
+    description: 'Departure schedules, assigned buses and live trip status.',
+    searchPlaceholder: 'Search route or bus',
+    filters: SCHEDULE_STATUS,
+    columns: [
+      { key: 'route', label: 'Route', type: 'primary' },
+      { key: 'bus', label: 'Bus' },
+      { key: 'departureTime', label: 'Departure', type: 'datetime' },
+      { key: 'arrivalTime', label: 'Arrival', type: 'datetime' },
+      { key: 'basePrice', label: 'Base fare', type: 'currency' },
+      { key: 'bookings', label: 'Bookings', type: 'count' },
+      { key: 'status', label: 'Status', type: 'badge', badgeKey: 'status' },
+    ],
+  },
+  trips: {
+    title: 'Trips',
+    description: 'Today and upcoming trips relevant to your assignment.',
+    searchPlaceholder: 'Search route or bus',
+    filters: SCHEDULE_STATUS,
+    columns: [
+      { key: 'route', label: 'Route', type: 'primary' },
+      { key: 'bus', label: 'Bus' },
+      { key: 'driver', label: 'Driver' },
+      { key: 'departureTime', label: 'Departure', type: 'datetime' },
+      { key: 'arrivalTime', label: 'Arrival', type: 'datetime' },
+      { key: 'bookings', label: 'Bookings', type: 'count' },
+      { key: 'status', label: 'Status', type: 'badge', badgeKey: 'status' },
+    ],
+  },
+  'trips-history': {
+    title: 'Trip history',
+    description: 'Completed trips and their recorded schedules.',
+    searchPlaceholder: 'Search route or bus',
+    columns: [
+      { key: 'route', label: 'Route', type: 'primary' },
+      { key: 'bus', label: 'Bus' },
+      { key: 'driver', label: 'Driver' },
+      { key: 'departureTime', label: 'Departure', type: 'datetime' },
+      { key: 'bookings', label: 'Bookings', type: 'count' },
+      { key: 'status', label: 'Status', type: 'badge', badgeKey: 'status' },
+    ],
+  },
+  bookings: {
+    title: 'Bookings',
+    description: 'Passenger bookings, payment state and departure details.',
+    searchPlaceholder: 'Search booking reference, passenger or route',
+    filters: BOOKING_STATUS,
+    columns: [
+      { key: 'bookingRef', label: 'Booking', type: 'primary', subKey: 'passenger' },
+      { key: 'route', label: 'Route' },
+      { key: 'departureTime', label: 'Departure', type: 'datetime' },
+      { key: 'totalAmount', label: 'Total', type: 'currency' },
+      { key: 'tickets', label: 'Tickets', type: 'count' },
+      { key: 'payments', label: 'Payments', type: 'count' },
+      { key: 'status', label: 'Status', type: 'badge', badgeKey: 'status' },
+    ],
+  },
+  tickets: {
+    title: 'Tickets',
+    description: 'Issued passenger tickets and their validation status.',
+    searchPlaceholder: 'Search ticket number, passenger or booking',
+    filters: TICKET_STATUS,
+    columns: [
+      { key: 'ticketNumber', label: 'Ticket', type: 'primary', subKey: 'passengerName' },
+      { key: 'route', label: 'Route' },
+      { key: 'seat', label: 'Seat', type: 'seat', seatTypeKey: 'seatType' },
+      { key: 'bus', label: 'Bus' },
+      { key: 'departureTime', label: 'Departure', type: 'datetime' },
+      { key: 'checkedInAt', label: 'Checked in', type: 'datetime' },
+      { key: 'status', label: 'Status', type: 'badge', badgeKey: 'status' },
+    ],
+  },
+  manifests: {
+    title: 'Passenger manifests',
+    description: 'Passenger lists and check-in state for scheduled trips.',
+    searchPlaceholder: 'Search ticket, passenger or booking',
+    filters: TICKET_STATUS,
+    columns: [
+      { key: 'ticketNumber', label: 'Ticket', type: 'primary', subKey: 'passengerName' },
+      { key: 'route', label: 'Route' },
+      { key: 'seat', label: 'Seat', type: 'seat', seatTypeKey: 'seatType' },
+      { key: 'bus', label: 'Bus' },
+      { key: 'passengerPhone', label: 'Phone' },
+      { key: 'checkedInAt', label: 'Checked in', type: 'datetime' },
+      { key: 'status', label: 'Status', type: 'badge', badgeKey: 'status' },
+    ],
+  },
+  payments: {
+    title: 'Payments',
+    description: 'Payment transactions recorded against bookings.',
+    searchPlaceholder: 'Search transaction or booking reference',
+    filters: PAYMENT_STATUS,
+    columns: [
+      { key: 'transactionRef', label: 'Transaction', type: 'primary', subKey: 'bookingRef' },
+      { key: 'passenger', label: 'Passenger' },
+      { key: 'route', label: 'Route' },
+      { key: 'amount', label: 'Amount', type: 'currency' },
+      { key: 'method', label: 'Method' },
+      { key: 'provider', label: 'Provider' },
+      { key: 'paidAt', label: 'Paid at', type: 'datetime' },
+      { key: 'status', label: 'Status', type: 'badge', badgeKey: 'status' },
+    ],
+  },
+  refunds: {
+    title: 'Refunds',
+    description: 'Refund requests awaiting review or already processed.',
+    searchPlaceholder: 'Search transaction, reason or passenger',
+    filters: REFUND_STATUS,
+    columns: [
+      { key: 'transactionRef', label: 'Transaction', type: 'primary', subKey: 'passenger' },
+      { key: 'route', label: 'Route' },
+      { key: 'amount', label: 'Amount', type: 'currency' },
+      { key: 'reason', label: 'Reason' },
+      { key: 'processedBy', label: 'Processed by' },
+      { key: 'createdAt', label: 'Requested', type: 'datetime' },
+      { key: 'status', label: 'Status', type: 'badge', badgeKey: 'status' },
+    ],
+  },
+  complaints: {
+    title: 'Support requests',
+    description: 'Passenger support cases and responses from the support team.',
+    searchPlaceholder: 'Search subject, passenger or booking',
+    filters: COMPLAINT_STATUS,
+    columns: [
+      { key: 'subject', label: 'Request', type: 'primary', subKey: 'description' },
+      { key: 'passenger', label: 'Passenger' },
+      { key: 'bookingRef', label: 'Booking' },
+      { key: 'assignedTo', label: 'Assigned to' },
+      { key: 'messages', label: 'Replies', type: 'count' },
+      { key: 'createdAt', label: 'Opened', type: 'datetime' },
+      { key: 'status', label: 'Status', type: 'badge', badgeKey: 'status' },
+    ],
+  },
+  'audit-logs': {
+    title: 'Audit logs',
+    description: 'Security-relevant actions recorded across the platform.',
+    searchPlaceholder: 'Search action, entity or actor',
+    columns: [
+      { key: 'action', label: 'Action', type: 'primary', subKey: 'entityType' },
+      { key: 'actor', label: 'Actor', subKey: 'actorEmail' },
+      { key: 'entityId', label: 'Entity ID', type: 'number' },
+      { key: 'ipAddress', label: 'IP address' },
+      { key: 'details', label: 'Details', type: 'json' },
+      { key: 'createdAt', label: 'Recorded', type: 'datetime' },
+    ],
+  },
+  'security-events': {
+    title: 'Security events',
+    description: 'Authentication and suspicious activity signals.',
+    searchPlaceholder: 'Search event type',
+    filters: SEVERITY,
+    columns: [
+      { key: 'eventType', label: 'Event', type: 'primary' },
+      { key: 'actor', label: 'Actor' },
+      { key: 'details', label: 'Details', type: 'json' },
+      { key: 'severity', label: 'Severity', type: 'badge', badgeKey: 'severity' },
+      { key: 'createdAt', label: 'Detected', type: 'datetime' },
+    ],
+  },
+  reports: {
+    title: 'Reports',
+    description: 'Aggregated operational, financial and support metrics.',
+    supportsSearch: false,
+    columns: [
+      { key: 'metric', label: 'Metric', type: 'primary' },
+      { key: 'category', label: 'Category' },
+      { key: 'value', label: 'Value', type: 'number' },
+    ],
+  },
+  system: {
+    title: 'System health',
+    description: 'Live service, database and session checks.',
+    supportsSearch: false,
+    columns: [
+      { key: 'metric', label: 'Metric', type: 'primary' },
+      { key: 'category', label: 'Category' },
+      { key: 'value', label: 'Value' },
+    ],
+  },
+};
+
+export function getResourceConfig(resource) {
+  return RESOURCE_CONFIG[resource] || {
+    title: 'Dashboard records',
+    description: 'Records available to your role.',
+    searchPlaceholder: 'Search records',
+    columns: [{ key: 'id', label: 'ID' }],
+  };
+}

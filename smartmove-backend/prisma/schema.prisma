@@ -1,0 +1,969 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model ai_conversations {
+  id                 BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id            BigInt?                 @db.UnsignedBigInt
+  conversation_title String?                 @db.VarChar(180)
+  status             ai_conversations_status @default(ACTIVE)
+  created_at         DateTime                @default(now()) @db.Timestamp(0)
+  updated_at         DateTime                @default(now()) @db.Timestamp(0)
+  users              users?                  @relation(fields: [user_id], references: [id], onDelete: Restrict, map: "ai_conversations_ibfk_1")
+  ai_feedback        ai_feedback[]
+  ai_messages        ai_messages[]
+
+  @@index([user_id, updated_at], map: "user_id")
+}
+
+model ai_feedback {
+  id               BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  conversation_id  BigInt           @db.UnsignedBigInt
+  message_id       BigInt?          @db.UnsignedBigInt
+  user_id          BigInt?          @db.UnsignedBigInt
+  rating           Int?             @db.UnsignedTinyInt
+  feedback_text    String?          @db.VarChar(1000)
+  created_at       DateTime         @default(now()) @db.Timestamp(0)
+  ai_conversations ai_conversations @relation(fields: [conversation_id], references: [id], map: "ai_feedback_ibfk_1")
+  ai_messages      ai_messages?     @relation(fields: [message_id], references: [id], onDelete: Restrict, map: "ai_feedback_ibfk_2")
+  users            users?           @relation(fields: [user_id], references: [id], onDelete: Restrict, map: "ai_feedback_ibfk_3")
+
+  @@index([conversation_id], map: "conversation_id")
+  @@index([message_id], map: "message_id")
+  @@index([user_id], map: "user_id")
+}
+
+model ai_knowledge_sources {
+  id               BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  source_title     String   @db.VarChar(200)
+  source_type      String   @db.VarChar(60)
+  source_reference String?  @db.VarChar(500)
+  content_hash     String?  @db.Char(64)
+  is_active        Boolean  @default(true)
+  created_at       DateTime @default(now()) @db.Timestamp(0)
+
+  @@index([is_active, source_type], map: "is_active")
+}
+
+model ai_messages {
+  id                BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  conversation_id   BigInt                     @db.UnsignedBigInt
+  message_role      ai_messages_message_role
+  message_content   String                     @db.MediumText
+  model_name        String?                    @db.VarChar(100)
+  prompt_tokens     Int?                       @default(0) @db.UnsignedInt
+  completion_tokens Int?                       @default(0) @db.UnsignedInt
+  request_status    ai_messages_request_status @default(PENDING)
+  created_at        DateTime                   @default(now()) @db.Timestamp(0)
+  ai_feedback       ai_feedback[]
+  ai_conversations  ai_conversations           @relation(fields: [conversation_id], references: [id], map: "ai_messages_ibfk_1")
+
+  @@index([conversation_id, created_at], map: "conversation_id")
+}
+
+model ai_usage_logs {
+  id                BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id           BigInt?                      @db.UnsignedBigInt
+  model_name        String                       @db.VarChar(100)
+  prompt_tokens     Int?                         @default(0) @db.UnsignedInt
+  completion_tokens Int?                         @default(0) @db.UnsignedInt
+  estimated_cost    Decimal?                     @default(0.000000) @db.Decimal(12, 6)
+  request_status    ai_usage_logs_request_status
+  created_at        DateTime                     @default(now()) @db.Timestamp(0)
+  users             users?                       @relation(fields: [user_id], references: [id], onDelete: Restrict, map: "ai_usage_logs_ibfk_1")
+
+  @@index([model_name, created_at], map: "model_name")
+  @@index([user_id, created_at], map: "user_id")
+}
+
+model audit_logs {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id     BigInt?  @db.UnsignedBigInt
+  action      String   @db.VarChar(100)
+  entity_type String   @db.VarChar(100)
+  entity_id   BigInt?  @db.UnsignedBigInt
+  ip_address  String?  @db.VarChar(45)
+  user_agent  String?  @db.VarChar(500)
+  details     String?  @db.LongText
+  created_at  DateTime @default(now()) @db.Timestamp(0)
+  users       users?   @relation(fields: [user_id], references: [id], onDelete: Restrict, map: "fk_audit_user")
+
+  @@index([entity_type, entity_id], map: "idx_audit_entity")
+  @@index([user_id, created_at], map: "idx_audit_user_time")
+}
+
+model booking_passengers {
+  id                  BigInt                           @id @default(autoincrement()) @db.UnsignedBigInt
+  booking_id          BigInt                           @db.UnsignedBigInt
+  schedule_id         BigInt                           @db.UnsignedBigInt
+  seat_id             BigInt                           @db.UnsignedBigInt
+  passenger_name      String                           @db.VarChar(160)
+  passenger_id_number String?                          @db.VarChar(100)
+  passenger_phone     String?                          @db.VarChar(30)
+  ticket_number       String                           @unique(map: "ticket_number") @db.VarChar(40)
+  qr_token_hash       String?                          @unique(map: "qr_token_hash") @db.Char(64)
+  ticket_status       booking_passengers_ticket_status @default(VALID)
+  first_scanned_at    DateTime?                        @db.DateTime(0)
+  checked_in_at       DateTime?                        @db.DateTime(0)
+  bookings            bookings                         @relation(fields: [booking_id, schedule_id], references: [id, schedule_id], map: "fk_bp_booking_schedule")
+  seats               seats                            @relation(fields: [seat_id], references: [id], map: "fk_bp_seat")
+  ticket_scan_history ticket_scan_history[]
+
+  @@unique([schedule_id, seat_id], map: "uq_schedule_seat")
+  @@index([booking_id, schedule_id], map: "fk_bp_booking_schedule")
+  @@index([seat_id], map: "fk_bp_seat")
+  @@index([booking_id], map: "idx_ticket_booking")
+  @@index([schedule_id, ticket_status], map: "idx_ticket_schedule_status")
+}
+
+model booking_status_history {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  booking_id BigInt   @db.UnsignedBigInt
+  old_status String?  @db.VarChar(30)
+  new_status String   @db.VarChar(30)
+  changed_by BigInt?  @db.UnsignedBigInt
+  note       String?  @db.VarChar(500)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  bookings   bookings @relation(fields: [booking_id], references: [id], map: "booking_status_history_ibfk_1")
+  users      users?   @relation(fields: [changed_by], references: [id], onDelete: Restrict, map: "booking_status_history_ibfk_2")
+
+  @@index([booking_id, created_at], map: "booking_id")
+  @@index([changed_by], map: "changed_by")
+}
+
+model bookings {
+  id                     BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  booking_ref            String                   @unique(map: "booking_ref") @db.VarChar(20)
+  passenger_id           BigInt                   @db.UnsignedBigInt
+  schedule_id            BigInt                   @db.UnsignedBigInt
+  total_amount           Decimal                  @default(0.00) @db.Decimal(10, 2)
+  status                 bookings_status          @default(PENDING)
+  qr_code                String?                  @db.Text
+  created_at             DateTime                 @default(now()) @db.Timestamp(0)
+  updated_at             DateTime                 @default(now()) @db.Timestamp(0)
+  booking_passengers     booking_passengers[]
+  booking_status_history booking_status_history[]
+  users                  users                    @relation(fields: [passenger_id], references: [id], map: "fk_bookings_passenger")
+  schedules              schedules                @relation(fields: [schedule_id], references: [id], map: "fk_bookings_schedule")
+  complaints             complaints[]
+  payments               payments[]
+
+  @@unique([id, schedule_id], map: "uq_booking_id_schedule")
+  @@index([passenger_id, created_at], map: "idx_booking_passenger")
+  @@index([schedule_id, status], map: "idx_booking_schedule")
+}
+
+model bus_maintenance {
+  id               BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  bus_id           BigInt    @db.UnsignedBigInt
+  maintenance_type String    @db.VarChar(100)
+  description      String?   @db.Text
+  cost             Decimal?  @default(0.00) @db.Decimal(10, 2)
+  started_at       DateTime  @db.DateTime(0)
+  completed_at     DateTime? @db.DateTime(0)
+  buses            buses     @relation(fields: [bus_id], references: [id], map: "bus_maintenance_ibfk_1")
+
+  @@index([bus_id], map: "bus_id")
+}
+
+model buses {
+  id                  BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  company_id          BigInt                    @db.UnsignedBigInt
+  plate_number        String                    @unique(map: "plate_number") @db.VarChar(30)
+  model               String?                   @db.VarChar(100)
+  manufacturer        String?                   @db.VarChar(120)
+  bus_type            String?                   @db.VarChar(80)
+  manufacturing_year  Int?                      @db.UnsignedSmallInt
+  description         String?                   @db.Text
+  photo_url           String?                   @db.VarChar(500)
+  document_url        String?                   @db.VarChar(500)
+  capacity            Int                       @db.UnsignedSmallInt
+  seat_layout         String?                   @db.LongText
+  amenities           String?                   @db.LongText
+  is_active           Boolean                   @default(true)
+  is_verified         Boolean                   @default(false)
+  verification_status buses_verification_status @default(PENDING)
+  verification_notes  String?                   @db.VarChar(500)
+  verified_by         BigInt?                   @db.UnsignedBigInt
+  verified_at         DateTime?                 @db.DateTime(0)
+  operational_status  buses_operational_status  @default(ACTIVE)
+  created_at          DateTime                  @default(now()) @db.Timestamp(0)
+  updated_at          DateTime                  @default(now()) @db.Timestamp(0)
+  bus_maintenance     bus_maintenance[]
+  companies           companies                 @relation(fields: [company_id], references: [id], map: "fk_buses_company")
+  schedules           schedules[]
+  seats               seats[]
+
+  @@index([company_id], map: "fk_buses_company")
+  @@index([company_id, is_verified, operational_status], map: "idx_bus_fleet_status")
+  @@index([verification_status], map: "idx_bus_verification")
+}
+
+model companies {
+  id                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  name                String                @db.VarChar(160)
+  registration_number String                @unique(map: "registration_number") @db.VarChar(100)
+  logo_url            String?               @db.VarChar(500)
+  contact_email       String?               @db.VarChar(190)
+  contact_phone       String?               @db.VarChar(30)
+  address             String?               @db.VarChar(255)
+  is_verified         Boolean               @default(false)
+  verified_by         BigInt?               @db.UnsignedBigInt
+  verified_at         DateTime?             @db.DateTime(0)
+  created_at          DateTime              @default(now()) @db.Timestamp(0)
+  buses               buses[]
+  users               users?                @relation(fields: [verified_by], references: [id], onDelete: Restrict, map: "fk_companies_verifier")
+  company_documents   company_documents[]
+  company_staff       company_staff[]
+  routes              routes[]
+  ticket_scan_devices ticket_scan_devices[]
+
+  @@index([verified_by], map: "fk_companies_verifier")
+}
+
+model company_documents {
+  id             BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  company_id     BigInt    @db.UnsignedBigInt
+  document_type  String    @db.VarChar(80)
+  file_reference String?   @db.VarChar(500)
+  expires_at     DateTime? @db.Date
+  verified       Boolean   @default(false)
+  companies      companies @relation(fields: [company_id], references: [id], map: "company_documents_ibfk_1")
+
+  @@index([company_id], map: "company_id")
+}
+
+model company_staff {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  company_id BigInt    @db.UnsignedBigInt
+  user_id    BigInt    @db.UnsignedBigInt
+  position   String    @db.VarChar(100)
+  hired_at   DateTime? @db.Date
+  companies  companies @relation(fields: [company_id], references: [id], map: "fk_staff_company")
+  users      users     @relation(fields: [user_id], references: [id], map: "fk_staff_user")
+
+  @@unique([company_id, user_id], map: "uq_company_staff")
+  @@index([user_id], map: "idx_staff_user")
+}
+
+model complaints {
+  id                                   BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  passenger_id                         BigInt             @db.UnsignedBigInt
+  booking_id                           BigInt?            @db.UnsignedBigInt
+  subject                              String             @db.VarChar(180)
+  description                          String             @db.Text
+  status                               complaints_status  @default(OPEN)
+  assigned_to                          BigInt?            @db.UnsignedBigInt
+  created_at                           DateTime           @default(now()) @db.Timestamp(0)
+  resolved_at                          DateTime?          @db.DateTime(0)
+  users_complaints_assigned_toTousers  users?             @relation("complaints_assigned_toTousers", fields: [assigned_to], references: [id], onDelete: Restrict, map: "fk_complaints_assignee")
+  bookings                             bookings?          @relation(fields: [booking_id], references: [id], onDelete: Restrict, map: "fk_complaints_booking")
+  users_complaints_passenger_idTousers users              @relation("complaints_passenger_idTousers", fields: [passenger_id], references: [id], map: "fk_complaints_passenger")
+  support_messages                     support_messages[]
+
+  @@index([assigned_to], map: "fk_complaints_assignee")
+  @@index([booking_id], map: "fk_complaints_booking")
+  @@index([passenger_id], map: "fk_complaints_passenger")
+  @@index([status, created_at], map: "idx_complaints_status")
+}
+
+model driver_documents {
+  id                 BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  driver_id          BigInt    @db.UnsignedBigInt
+  document_type      String    @db.VarChar(80)
+  document_reference String?   @db.VarChar(150)
+  issued_at          DateTime? @db.Date
+  expires_at         DateTime? @db.Date
+  verified           Boolean   @default(false)
+  users              users     @relation(fields: [driver_id], references: [id], map: "driver_documents_ibfk_1")
+
+  @@index([driver_id], map: "driver_id")
+}
+
+model login_attempts {
+  id           BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id      BigInt?  @db.UnsignedBigInt
+  identifier   String   @db.VarChar(190)
+  ip_address   String?  @db.VarChar(45)
+  succeeded    Boolean  @default(false)
+  attempted_at DateTime @default(now()) @db.Timestamp(0)
+  users        users?   @relation(fields: [user_id], references: [id], onDelete: Restrict, map: "login_attempts_ibfk_1")
+
+  @@index([identifier, attempted_at], map: "identifier")
+  @@index([ip_address, attempted_at], map: "ip_address")
+  @@index([user_id], map: "user_id")
+}
+
+model notifications {
+  id         BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id    BigInt                @db.UnsignedBigInt
+  channel    notifications_channel
+  title      String                @db.VarChar(180)
+  message    String                @db.Text
+  is_read    Boolean               @default(false)
+  sent_at    DateTime?             @db.DateTime(0)
+  created_at DateTime              @default(now()) @db.Timestamp(0)
+  users      users                 @relation(fields: [user_id], references: [id], map: "fk_notifications_user")
+
+  @@index([user_id, is_read, created_at], map: "idx_notifications_user_read")
+}
+
+model otp_verifications {
+  id               BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id          BigInt    @db.UnsignedBigInt
+  purpose          String    @db.VarChar(40)
+  code_hash        String    @db.Char(64)
+  expires_at       DateTime  @db.DateTime(0)
+  verified_at      DateTime? @db.DateTime(0)
+  created_at       DateTime  @default(now()) @db.Timestamp(0)
+  attempts         Int       @default(0) @db.UnsignedInt
+  max_attempts     Int       @default(5) @db.UnsignedInt
+  delivery_channel String?   @db.VarChar(20)
+  destination      String?   @db.VarChar(190)
+  requested_ip     String?   @db.VarChar(64)
+  context          String?   @db.VarChar(120)
+  sent_at          DateTime? @db.DateTime(0)
+  last_attempt_at  DateTime? @db.DateTime(0)
+  invalidated_at   DateTime? @db.DateTime(0)
+  users            users     @relation(fields: [user_id], references: [id], map: "otp_verifications_ibfk_1")
+
+  @@index([user_id, purpose, expires_at], map: "user_id")
+  @@index([user_id, purpose, created_at], map: "idx_otp_user_purpose_created")
+}
+
+model password_reset_tokens {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id    BigInt    @db.UnsignedBigInt
+  token_hash String    @unique(map: "token_hash") @db.Char(64)
+  expires_at DateTime  @db.DateTime(0)
+  used_at    DateTime? @db.DateTime(0)
+  created_at DateTime  @default(now()) @db.Timestamp(0)
+  users      users     @relation(fields: [user_id], references: [id], map: "password_reset_tokens_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+model payment_webhook_events {
+  id                         BigInt                                   @id @default(autoincrement()) @db.UnsignedBigInt
+  provider                   String                                   @db.VarChar(40)
+  provider_event_id          String                                   @db.VarChar(150)
+  payload                    String                                   @db.LongText
+  processing_status          payment_webhook_events_processing_status @default(RECEIVED)
+  received_at                DateTime                                 @default(now()) @db.Timestamp(0)
+  processed_at               DateTime?                                @db.DateTime(0)
+  company_payment_setting_id BigInt?                                  @db.UnsignedBigInt
+  payment_id                 BigInt?                                  @db.UnsignedBigInt
+  signature_valid            Boolean                                  @default(false)
+  event_type                 String?                                  @db.VarChar(80)
+  processing_error           String?                                  @db.VarChar(255)
+
+  @@unique([provider, provider_event_id], map: "provider")
+  @@index([payment_id], map: "idx_pwe_payment")
+  @@index([company_payment_setting_id], map: "idx_pwe_company_setting")
+}
+
+model payments {
+  id               BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  booking_id       BigInt          @db.UnsignedBigInt
+  amount           Decimal         @db.Decimal(10, 2)
+  method           payments_method
+  transaction_ref  String          @unique(map: "transaction_ref") @db.VarChar(120)
+  status           payments_status @default(PENDING)
+  paid_at          DateTime?       @db.DateTime(0)
+  gateway_response String?         @db.LongText
+  created_at       DateTime        @default(now()) @db.Timestamp(0)
+  provider         String?         @db.VarChar(40)
+  provider_ref     String?         @db.VarChar(150)
+  idempotency_key  String?         @unique(map: "uq_payments_idempotency") @db.VarChar(150)
+  initiated_by     BigInt?         @db.UnsignedBigInt
+  failure_reason   String?         @db.VarChar(255)
+  updated_at       DateTime        @default(now()) @updatedAt @db.DateTime(0)
+  bookings         bookings        @relation(fields: [booking_id], references: [id], map: "fk_payments_booking")
+  refunds          refunds[]
+
+  @@index([booking_id, status], map: "idx_payments_booking")
+  @@index([provider], map: "idx_payments_provider")
+}
+
+model company_payment_settings {
+  id                BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  company_id        BigInt    @db.UnsignedBigInt
+  provider          String    @db.VarChar(40)
+  environment       String    @default("SANDBOX") @db.VarChar(20)
+  display_name      String?   @db.VarChar(120)
+  enabled           Boolean   @default(true)
+  status            String    @default("PENDING") @db.VarChar(20)
+  config_encrypted  String?   @db.LongText
+  config_preview    String?   @db.Text
+  last_verified_at  DateTime? @db.DateTime(0)
+  last_error        String?   @db.VarChar(255)
+  created_by        BigInt?   @db.UnsignedBigInt
+  updated_by        BigInt?   @db.UnsignedBigInt
+  created_at        DateTime  @default(now()) @db.Timestamp(0)
+  updated_at        DateTime  @default(now()) @updatedAt @db.Timestamp(0)
+
+  @@unique([company_id, provider, environment], map: "uq_cps_company_provider_env")
+  @@index([company_id, enabled], map: "idx_cps_company_enabled")
+}
+
+model permissions {
+  id               BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  permission_key   String             @unique(map: "permission_key") @db.VarChar(100)
+  description      String?            @db.VarChar(255)
+  role_permissions role_permissions[]
+}
+
+model refunds {
+  id           BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  payment_id   BigInt         @db.UnsignedBigInt
+  amount       Decimal        @db.Decimal(10, 2)
+  reason       String         @db.VarChar(500)
+  status       refunds_status @default(REQUESTED)
+  processed_by BigInt?        @db.UnsignedBigInt
+  processed_at DateTime?      @db.DateTime(0)
+  created_at   DateTime       @default(now()) @db.Timestamp(0)
+  payments     payments       @relation(fields: [payment_id], references: [id], map: "fk_refunds_payment")
+  users        users?         @relation(fields: [processed_by], references: [id], onDelete: Restrict, map: "fk_refunds_processor")
+
+  @@index([processed_by], map: "fk_refunds_processor")
+  @@index([payment_id, status], map: "idx_refunds_payment")
+}
+
+model reviews {
+  id           BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  passenger_id BigInt    @db.UnsignedBigInt
+  schedule_id  BigInt    @db.UnsignedBigInt
+  rating       Int       @db.UnsignedTinyInt
+  comment      String?   @db.Text
+  created_at   DateTime  @default(now()) @db.Timestamp(0)
+  users        users     @relation(fields: [passenger_id], references: [id], map: "fk_reviews_passenger")
+  schedules    schedules @relation(fields: [schedule_id], references: [id], map: "fk_reviews_schedule")
+
+  @@unique([passenger_id, schedule_id], map: "uq_review_passenger_schedule")
+  @@index([schedule_id], map: "fk_reviews_schedule")
+}
+
+model role_permissions {
+  role_id       BigInt      @db.UnsignedBigInt
+  permission_id BigInt      @db.UnsignedBigInt
+  permissions   permissions @relation(fields: [permission_id], references: [id], map: "fk_rp_permission")
+  roles         roles       @relation(fields: [role_id], references: [id], map: "fk_rp_role")
+
+  @@id([role_id, permission_id])
+  @@index([permission_id], map: "fk_rp_permission")
+}
+
+model roles {
+  id               BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  name             String             @unique(map: "name") @db.VarChar(60)
+  description      String?            @db.VarChar(255)
+  created_at       DateTime           @default(now()) @db.Timestamp(0)
+  role_permissions role_permissions[]
+  user_roles       user_roles[]
+  users            users[]
+}
+
+model route_fare_rules {
+  id             BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  route_id       BigInt                     @db.UnsignedBigInt
+  seat_type      route_fare_rules_seat_type
+  fare           Decimal                    @db.Decimal(10, 2)
+  effective_from DateTime                   @db.Date
+  effective_to   DateTime?                  @db.Date
+  routes         routes                     @relation(fields: [route_id], references: [id], map: "route_fare_rules_ibfk_1")
+
+  @@index([route_id, effective_from, effective_to], map: "route_id")
+}
+
+model route_stops {
+  id                     BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  route_id               BigInt   @db.UnsignedBigInt
+  stop_name              String   @db.VarChar(150)
+  stop_order             Int      @db.UnsignedSmallInt
+  latitude               Decimal? @db.Decimal(10, 7)
+  longitude              Decimal? @db.Decimal(10, 7)
+  arrival_offset_minutes Int      @default(0) @db.UnsignedInt
+  routes                 routes   @relation(fields: [route_id], references: [id], map: "fk_stops_route")
+
+  @@unique([route_id, stop_order], map: "uq_route_stop_order")
+  @@index([route_id], map: "idx_route_stops_route")
+}
+
+model routes {
+  id                         BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  company_id                 BigInt             @db.UnsignedBigInt
+  origin_city                String             @db.VarChar(100)
+  destination_city           String             @db.VarChar(100)
+  distance_km                Decimal            @db.Decimal(8, 2)
+  estimated_duration_minutes Int                @db.UnsignedInt
+  is_active                  Boolean            @default(true)
+  created_at                 DateTime           @default(now()) @db.Timestamp(0)
+  route_fare_rules           route_fare_rules[]
+  route_stops                route_stops[]
+  companies                  companies          @relation(fields: [company_id], references: [id], map: "fk_routes_company")
+  schedules                  schedules[]
+
+  @@index([company_id], map: "fk_routes_company")
+  @@index([origin_city, destination_city, is_active], map: "idx_routes_search")
+}
+
+model schedules {
+  id             BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  route_id       BigInt           @db.UnsignedBigInt
+  bus_id         BigInt           @db.UnsignedBigInt
+  driver_id      BigInt           @db.UnsignedBigInt
+  departure_time DateTime         @db.DateTime(0)
+  arrival_time   DateTime         @db.DateTime(0)
+  base_price     Decimal          @db.Decimal(10, 2)
+  vip_price      Decimal          @db.Decimal(10, 2)
+  status         schedules_status @default(SCHEDULED)
+  created_at     DateTime         @default(now()) @db.Timestamp(0)
+  bookings       bookings[]
+  reviews        reviews[]
+  buses          buses            @relation(fields: [bus_id], references: [id], map: "fk_schedules_bus")
+  users          users            @relation(fields: [driver_id], references: [id], map: "fk_schedules_driver")
+  routes         routes           @relation(fields: [route_id], references: [id], map: "fk_schedules_route")
+  seat_holds     seat_holds[]
+  trip_events    trip_events[]
+  trip_incidents trip_incidents[]
+  trip_tracking  trip_tracking[]
+
+  @@index([bus_id, departure_time, arrival_time], map: "idx_schedule_bus_time")
+  @@index([driver_id, departure_time], map: "idx_schedule_driver")
+  @@index([route_id, departure_time, status], map: "idx_schedule_search")
+}
+
+model seat_holds {
+  id              BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  schedule_id     BigInt    @db.UnsignedBigInt
+  seat_id         BigInt    @db.UnsignedBigInt
+  user_id         BigInt    @db.UnsignedBigInt
+  hold_token_hash String    @unique(map: "hold_token_hash") @db.Char(64)
+  expires_at      DateTime  @db.DateTime(0)
+  released_at     DateTime? @db.DateTime(0)
+  created_at      DateTime  @default(now()) @db.Timestamp(0)
+  schedules       schedules @relation(fields: [schedule_id], references: [id], map: "seat_holds_ibfk_1")
+  seats           seats     @relation(fields: [seat_id], references: [id], map: "seat_holds_ibfk_2")
+  users           users     @relation(fields: [user_id], references: [id], map: "seat_holds_ibfk_3")
+
+  @@index([schedule_id, seat_id, expires_at], map: "schedule_id")
+  @@index([seat_id], map: "seat_id")
+  @@index([user_id], map: "user_id")
+}
+
+model seats {
+  id                 BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  bus_id             BigInt               @db.UnsignedBigInt
+  seat_number        String               @db.VarChar(10)
+  row_num            Int                  @db.UnsignedSmallInt
+  column_num         Int                  @db.UnsignedSmallInt
+  seat_type          seats_seat_type      @default(REGULAR)
+  is_active          Boolean              @default(true)
+  booking_passengers booking_passengers[]
+  seat_holds         seat_holds[]
+  buses              buses                @relation(fields: [bus_id], references: [id], map: "fk_seats_bus")
+
+  @@unique([bus_id, seat_number], map: "uq_bus_seat")
+  @@index([bus_id, is_active], map: "idx_seat_bus_active")
+}
+
+model security_events {
+  id         BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id    BigInt?                  @db.UnsignedBigInt
+  event_type String                   @db.VarChar(100)
+  severity   security_events_severity
+  details    String?                  @db.LongText
+  created_at DateTime                 @default(now()) @db.Timestamp(0)
+  users      users?                   @relation(fields: [user_id], references: [id], onDelete: Restrict, map: "security_events_ibfk_1")
+
+  @@index([event_type, created_at], map: "event_type")
+  @@index([user_id], map: "user_id")
+}
+
+model station_facilities {
+  id            BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  station_name  String   @db.VarChar(150)
+  city          String   @db.VarChar(100)
+  facility_type String   @db.VarChar(80)
+  address       String?  @db.VarChar(255)
+  latitude      Decimal? @db.Decimal(10, 7)
+  longitude     Decimal? @db.Decimal(10, 7)
+  is_active     Boolean  @default(true)
+
+  @@index([city, facility_type], map: "city")
+}
+
+model support_messages {
+  id             BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  complaint_id   BigInt     @db.UnsignedBigInt
+  sender_user_id BigInt     @db.UnsignedBigInt
+  message        String     @db.Text
+  created_at     DateTime   @default(now()) @db.Timestamp(0)
+  complaints     complaints @relation(fields: [complaint_id], references: [id], map: "fk_support_complaint")
+  users          users      @relation(fields: [sender_user_id], references: [id], map: "fk_support_sender")
+
+  @@index([sender_user_id], map: "fk_support_sender")
+  @@index([complaint_id, created_at], map: "idx_support_complaint")
+}
+
+model ticket_scan_devices {
+  id                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  company_id          BigInt                @db.UnsignedBigInt
+  device_code         String                @unique(map: "device_code") @db.VarChar(100)
+  device_name         String?               @db.VarChar(150)
+  is_active           Boolean               @default(true)
+  created_at          DateTime              @default(now()) @db.Timestamp(0)
+  companies           companies             @relation(fields: [company_id], references: [id], map: "ticket_scan_devices_ibfk_1")
+  ticket_scan_history ticket_scan_history[]
+
+  @@index([company_id], map: "company_id")
+}
+
+model ticket_scan_history {
+  id                   BigInt                          @id @default(autoincrement()) @db.UnsignedBigInt
+  booking_passenger_id BigInt                          @db.UnsignedBigInt
+  inspector_id         BigInt                          @db.UnsignedBigInt
+  device_id            BigInt?                         @db.UnsignedBigInt
+  scan_result          ticket_scan_history_scan_result
+  scanned_at           DateTime                        @default(now()) @db.Timestamp(0)
+  booking_passengers   booking_passengers              @relation(fields: [booking_passenger_id], references: [id], map: "ticket_scan_history_ibfk_1")
+  users                users                           @relation(fields: [inspector_id], references: [id], map: "ticket_scan_history_ibfk_2")
+  ticket_scan_devices  ticket_scan_devices?            @relation(fields: [device_id], references: [id], onDelete: Restrict, map: "ticket_scan_history_ibfk_3")
+
+  @@index([booking_passenger_id, scanned_at], map: "booking_passenger_id")
+  @@index([device_id], map: "device_id")
+  @@index([inspector_id], map: "inspector_id")
+}
+
+model trip_events {
+  id          BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  schedule_id BigInt                 @db.UnsignedBigInt
+  event_type  trip_events_event_type
+  description String?                @db.Text
+  created_by  BigInt?                @db.UnsignedBigInt
+  event_at    DateTime               @default(now()) @db.DateTime(0)
+  schedules   schedules              @relation(fields: [schedule_id], references: [id], map: "fk_events_schedule")
+  users       users?                 @relation(fields: [created_by], references: [id], onDelete: Restrict, map: "fk_events_user")
+
+  @@index([created_by], map: "fk_events_user")
+  @@index([schedule_id, event_at], map: "idx_trip_events_schedule")
+}
+
+model trip_incidents {
+  id            BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  schedule_id   BigInt                  @db.UnsignedBigInt
+  reported_by   BigInt                  @db.UnsignedBigInt
+  incident_type String                  @db.VarChar(100)
+  description   String                  @db.Text
+  severity      trip_incidents_severity
+  reported_at   DateTime                @default(now()) @db.Timestamp(0)
+  resolved_at   DateTime?               @db.DateTime(0)
+  schedules     schedules               @relation(fields: [schedule_id], references: [id], map: "trip_incidents_ibfk_1")
+  users         users                   @relation(fields: [reported_by], references: [id], map: "trip_incidents_ibfk_2")
+
+  @@index([reported_by], map: "reported_by")
+  @@index([schedule_id], map: "schedule_id")
+}
+
+model trip_tracking {
+  id              BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  schedule_id     BigInt    @db.UnsignedBigInt
+  latitude        Decimal   @db.Decimal(10, 7)
+  longitude       Decimal   @db.Decimal(10, 7)
+  speed_kmh       Decimal?  @db.Decimal(6, 2)
+  heading_degrees Int?      @db.UnsignedSmallInt
+  recorded_at     DateTime  @default(now()) @db.Timestamp(0)
+  schedules       schedules @relation(fields: [schedule_id], references: [id], map: "fk_tracking_schedule")
+
+  @@index([schedule_id, recorded_at], map: "idx_tracking_schedule_time")
+}
+
+model user_roles {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id     BigInt   @db.UnsignedBigInt
+  role_id     BigInt   @db.UnsignedBigInt
+  company_id  BigInt?  @db.UnsignedBigInt
+  assigned_at DateTime @default(now()) @db.Timestamp(0)
+  roles       roles    @relation(fields: [role_id], references: [id], onUpdate: Restrict, map: "fk_user_roles_role")
+  users       users    @relation(fields: [user_id], references: [id], onUpdate: Restrict, map: "fk_user_roles_user")
+
+  @@unique([user_id, role_id, company_id], map: "uq_user_role_company")
+  @@index([role_id], map: "fk_user_roles_role")
+}
+
+model user_sessions {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id    BigInt    @db.UnsignedBigInt
+  token_hash String    @unique(map: "token_hash") @db.Char(64)
+  expires_at DateTime  @db.DateTime(0)
+  revoked_at DateTime? @db.DateTime(0)
+  created_at DateTime  @default(now()) @db.Timestamp(0)
+  users      users     @relation(fields: [user_id], references: [id], map: "user_sessions_ibfk_1")
+
+  @@index([user_id, expires_at], map: "user_id")
+}
+
+model users {
+  id                                        BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  role_id                                   BigInt                   @db.UnsignedBigInt
+  full_name                                 String                   @db.VarChar(160)
+  email                                     String                   @unique(map: "email") @db.VarChar(190)
+  phone                                     String                   @unique(map: "phone") @db.VarChar(30)
+  password_hash                             String                   @db.VarChar(255)
+  is_active                                 Boolean                  @default(true)
+  account_status                            users_account_status     @default(ACTIVE)
+  terms_accepted_at                         DateTime?                @db.DateTime(0)
+  last_login_at                             DateTime?                @db.DateTime(0)
+  email_verified_at                         DateTime?                @db.DateTime(0)
+  phone_verified_at                         DateTime?                @db.DateTime(0)
+  created_at                                DateTime                 @default(now()) @db.Timestamp(0)
+  updated_at                                DateTime                 @default(now()) @db.Timestamp(0)
+  ai_conversations                          ai_conversations[]
+  ai_feedback                               ai_feedback[]
+  ai_usage_logs                             ai_usage_logs[]
+  audit_logs                                audit_logs[]
+  booking_status_history                    booking_status_history[]
+  bookings                                  bookings[]
+  companies                                 companies[]
+  company_staff                             company_staff[]
+  complaints_complaints_assigned_toTousers  complaints[]             @relation("complaints_assigned_toTousers")
+  complaints_complaints_passenger_idTousers complaints[]             @relation("complaints_passenger_idTousers")
+  driver_documents                          driver_documents[]
+  login_attempts                            login_attempts[]
+  notifications                             notifications[]
+  otp_verifications                         otp_verifications[]
+  password_reset_tokens                     password_reset_tokens[]
+  refunds                                   refunds[]
+  reviews                                   reviews[]
+  schedules                                 schedules[]
+  seat_holds                                seat_holds[]
+  security_events                           security_events[]
+  support_messages                          support_messages[]
+  ticket_scan_history                       ticket_scan_history[]
+  trip_events                               trip_events[]
+  trip_incidents                            trip_incidents[]
+  user_roles                                user_roles[]
+  user_sessions                             user_sessions[]
+  roles                                     roles                    @relation(fields: [role_id], references: [id], map: "fk_users_role")
+
+  @@index([role_id, is_active], map: "idx_users_role_active")
+}
+
+enum ai_messages_message_role {
+  USER
+  ASSISTANT
+  SYSTEM
+  TOOL
+}
+
+enum notifications_channel {
+  IN_APP
+  SMS
+  EMAIL
+}
+
+enum route_fare_rules_seat_type {
+  REGULAR
+  VIP
+  WINDOW
+  AISLE
+}
+
+enum trip_events_event_type {
+  TRIP_STARTED
+  BOARDING_STARTED
+  STOP_REACHED
+  DELAY
+  INCIDENT
+  TRIP_COMPLETED
+  TRIP_CANCELLED
+}
+
+enum ai_conversations_status {
+  ACTIVE
+  CLOSED
+  DELETED
+}
+
+enum payments_method {
+  MTN_MOMO
+  AIRTEL_MONEY
+  CARD
+  CASH
+  BANK_TRANSFER
+}
+
+enum security_events_severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum payment_webhook_events_processing_status {
+  RECEIVED
+  PROCESSED
+  FAILED
+}
+
+enum refunds_status {
+  REQUESTED
+  APPROVED
+  REJECTED
+  PROCESSED
+}
+
+enum ticket_scan_history_scan_result {
+  ACCEPTED
+  ALREADY_USED
+  CANCELLED
+  INVALID
+  UNPAID
+}
+
+enum bookings_status {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  REFUNDED
+  COMPLETED
+}
+
+enum complaints_status {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum payments_status {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum seats_seat_type {
+  REGULAR
+  VIP
+  WINDOW
+  AISLE
+}
+
+enum trip_incidents_severity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ai_usage_logs_request_status {
+  SUCCESS
+  FAILED
+}
+
+enum ai_messages_request_status {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum schedules_status {
+  SCHEDULED
+  BOARDING
+  DEPARTED
+  ARRIVED
+  CANCELLED
+}
+
+enum booking_passengers_ticket_status {
+  VALID
+  USED
+  CANCELLED
+  REFUNDED
+}
+
+enum buses_verification_status {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum buses_operational_status {
+  ACTIVE
+  INACTIVE
+  MAINTENANCE
+}
+
+model company_registration_applications {
+  id                     BigInt                                   @id @default(autoincrement()) @db.UnsignedBigInt
+  owner_user_id          BigInt                                   @db.UnsignedBigInt
+  company_name           String                                   @db.VarChar(160)
+  registration_number    String                                   @db.VarChar(100)
+  company_email          String?                                  @db.VarChar(190)
+  company_phone          String?                                  @db.VarChar(30)
+  company_address        String?                                  @db.VarChar(255)
+  company_description    String?                                  @db.Text
+  supporting_information String?                                  @db.Text
+  status                 company_registration_applications_status @default(PENDING)
+  reviewed_by            BigInt?                                  @db.UnsignedBigInt
+  reviewed_at            DateTime?                                @db.DateTime(0)
+  review_notes           String?                                  @db.VarChar(500)
+  approved_company_id    BigInt?                                  @db.UnsignedBigInt
+  created_at             DateTime                                 @default(now()) @db.Timestamp(0)
+  updated_at             DateTime                                 @default(now()) @db.Timestamp(0)
+
+  @@index([owner_user_id], map: "idx_cra_owner")
+  @@index([status, created_at], map: "idx_cra_status")
+  @@index([registration_number], map: "idx_cra_reg_number")
+  @@index([approved_company_id], map: "idx_cra_company")
+  @@index([reviewed_by], map: "idx_cra_reviewer")
+}
+
+model staff_invitations {
+  id               BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  company_id       BigInt?                  @db.UnsignedBigInt
+  role_id          BigInt                   @db.UnsignedBigInt
+  invited_name     String?                  @db.VarChar(160)
+  invited_email    String                   @db.VarChar(190)
+  invited_by       BigInt                   @db.UnsignedBigInt
+  token_hash       String                   @unique(map: "token_hash") @db.Char(64)
+  status           staff_invitations_status @default(PENDING)
+  expires_at       DateTime                 @db.DateTime(0)
+  email_sent_at    DateTime?                @db.DateTime(0)
+  email_error      String?                  @db.VarChar(255)
+  accepted_at      DateTime?                @db.DateTime(0)
+  accepted_user_id BigInt?                  @db.UnsignedBigInt
+  created_at       DateTime                 @default(now()) @db.Timestamp(0)
+
+  @@index([invited_email, status], map: "idx_invitation_email")
+  @@index([company_id, status], map: "idx_invitation_company")
+  @@index([invited_by], map: "idx_invitation_inviter")
+  @@index([expires_at], map: "idx_invitation_expiry")
+}
+
+enum users_account_status {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum company_registration_applications_status {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum staff_invitations_status {
+  PENDING
+  EMAIL_SENT
+  EMAIL_FAILED
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}

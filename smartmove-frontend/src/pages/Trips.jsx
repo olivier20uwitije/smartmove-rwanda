@@ -78,7 +78,7 @@ export default function Trips() {
     <div className="sm-trips">
       <section className="sm-trips-hero" aria-label="Trips search header">
         <div className="sm-trips-hero__bg" aria-hidden="true">
-          <img src={BUS_IMAGES.highway.src} alt={BUS_IMAGES.highway.alt} loading="eager" fetchPriority="high" decoding="async" />
+          <img src={BUS_IMAGES.highway.src} alt={BUS_IMAGES.highway.alt} loading="eager" fetchpriority="high" decoding="async" />
           <div className="sm-trips-hero__overlay" />
         </div>
         <Container>

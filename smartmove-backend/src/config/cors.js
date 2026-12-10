@@ -24,6 +24,7 @@ export const corsOptions = {
     'Origin',
     'X-Requested-With',
     'X-Company-Id',
+    'Idempotency-Key',
   ],
   optionsSuccessStatus: 204,
   maxAge: 86400,

@@ -1,0 +1,79 @@
+# Render Blueprint for the SmartMove Rwanda backend API.
+# Deploy this file from the repository root. The frontend is deployed on Vercel.
+#
+# Render's Free web service:
+#   - spins down after 15 minutes of inactivity (cold start ~1 minute)
+#   - has an ephemeral filesystem (uploads are lost on redeploy/restart)
+#   - blocks outbound SMTP ports 25/465/587 (email sending must use an HTTP API)
+#
+# Secret values (sync: false) are NOT stored in the repo. Render asks for them
+# when the Blueprint is created, and they can be edited later in the dashboard.
+services:
+  - type: web
+    name: smartmove-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: smartmove-backend
+    buildCommand: npm install --include=dev && npx prisma generate
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      - key: JWT_ISSUER
+        value: smartmove-rwanda
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: UPLOAD_DIR
+        value: uploads
+      - key: MAX_UPLOAD_MB
+        value: "5"
+      - key: PAYMENT_SANDBOX_MODE
+        value: "true"
+      - key: S3_REGION
+        value: auto
+      - key: S3_FORCE_PATH_STYLE
+        value: "true"
+      # Secrets / environment-specific values (set in the Render dashboard)
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_REPLY_TO
+        sync: false
+      - key: PAYMENT_WEBHOOK_SECRET
+        sync: false
+      - key: PAYMENT_ENCRYPTION_KEY
+        sync: false
+      - key: PAYMENT_OTP_HASH_PEPPER
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_PUBLIC_BASE_URL
+        sync: false

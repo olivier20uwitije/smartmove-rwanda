@@ -15,7 +15,7 @@ export default function About() {
     <div className="sm-about">
       <section className="sm-about-hero">
         <div className="sm-about-hero__bg" aria-hidden="true">
-          <img src={BUS_IMAGES.fleet.src} alt={BUS_IMAGES.fleet.alt} loading="eager" fetchPriority="high" decoding="async" />
+          <img src={BUS_IMAGES.fleet.src} alt={BUS_IMAGES.fleet.alt} loading="eager" fetchpriority="high" decoding="async" />
           <div className="sm-about-hero__overlay" />
         </div>
         <Container>

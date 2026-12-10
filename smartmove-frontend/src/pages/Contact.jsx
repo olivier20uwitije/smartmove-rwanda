@@ -50,7 +50,7 @@ export default function Contact() {
     <div className="sm-contact">
       <section className="sm-contact-hero">
         <div className="sm-contact-hero__bg" aria-hidden="true">
-          <img src={BUS_IMAGES.city.src} alt={BUS_IMAGES.city.alt} loading="eager" fetchPriority="high" decoding="async" />
+          <img src={BUS_IMAGES.city.src} alt={BUS_IMAGES.city.alt} loading="eager" fetchpriority="high" decoding="async" />
           <div className="sm-contact-hero__overlay" />
         </div>
         <Container>

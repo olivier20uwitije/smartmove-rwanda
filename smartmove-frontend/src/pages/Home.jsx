@@ -2,11 +2,14 @@
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ArrowRight,
+  Building2,
   BusFront,
   CalendarCheck,
   Clock,
   CreditCard,
+  Landmark,
   MapPin,
+  Play,
   Route as RouteIcon,
   Search,
   ShieldCheck,
@@ -44,6 +47,111 @@ const FEATURES = [
   { icon: RouteIcon, title: 'Nationwide coverage', text: 'Connect major cities and communities across Rwanda.' },
 ];
 
+const VIDEOS = [
+  {
+    title: 'Rwandan intercity coaches',
+    text: 'Comfortable coaches connecting Kigali with cities across Rwanda.',
+    src: '/videos/rwandan-bus-intercity.mp4',
+    poster: BUS_IMAGES.highway.src,
+  },
+  {
+    title: 'Boarding at the terminal',
+    text: 'Daily departures from Kigali’s main bus terminals.',
+    src: '/videos/rwandan-bus-terminal.mp4',
+    poster: BUS_IMAGES.terminal.src,
+  },
+  {
+    title: 'On the road across Rwanda',
+    text: 'Scenic journeys through the hills and lakeside routes.',
+    src: '/videos/rwandan-bus-road.mp4',
+    poster: BUS_IMAGES.road.src,
+  },
+];
+
+const PLACES = [
+  {
+    title: 'Kigali Convention Centre',
+    text: 'The iconic domed landmark at the heart of Rwanda’s capital.',
+    src: '/images/kigali/kigali-convention-centre.jpg',
+    fallback: BUS_IMAGES.city.src,
+    icon: Landmark,
+  },
+  {
+    title: 'City of Kigali',
+    text: 'A clean, modern capital and the gateway to every SmartMove route.',
+    src: '/images/kigali/kigali-city.jpg',
+    fallback: BUS_IMAGES.fleet.src,
+    icon: Building2,
+  },
+  {
+    title: 'Rwandan bus fleet',
+    text: 'Modern, well-kept buses ready for intercity travel.',
+    src: '/images/buses/fleet-real.jpg',
+    fallback: BUS_IMAGES.hero.src,
+    icon: BusFront,
+  },
+];
+
+function VideoCard({ item }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <figure className="sm-home-media-card">
+      <div className="sm-home-media-card__frame">
+        {failed ? (
+          <img src={item.poster} alt={item.title} loading="lazy" decoding="async" />
+        ) : (
+          <video
+            src={item.src}
+            poster={item.poster}
+            controls
+            muted
+            loop
+            playsInline
+            preload="none"
+            onError={() => setFailed(true)}
+          >
+            <img src={item.poster} alt={item.title} />
+          </video>
+        )}
+        <span className="sm-home-media-card__tag">
+          <Play className="h-3 w-3 fill-current" aria-hidden="true" /> Video
+        </span>
+      </div>
+      <figcaption className="sm-home-media-card__body">
+        <h3 className="sm-home-media-card__title">{item.title}</h3>
+        <p className="sm-home-media-card__text">{item.text}</p>
+      </figcaption>
+    </figure>
+  );
+}
+
+function PlaceCard({ item }) {
+  const Icon = item.icon;
+  const [src, setSrc] = useState(item.src);
+
+  return (
+    <figure className="sm-home-media-card">
+      <div className="sm-home-media-card__frame">
+        <img
+          src={src}
+          alt={item.title}
+          loading="lazy"
+          decoding="async"
+          onError={() => { if (src !== item.fallback) setSrc(item.fallback); }}
+        />
+        <span className="sm-home-media-card__tag">
+          <Icon className="h-3 w-3" aria-hidden="true" /> Rwanda
+        </span>
+      </div>
+      <figcaption className="sm-home-media-card__body">
+        <h3 className="sm-home-media-card__title">{item.title}</h3>
+        <p className="sm-home-media-card__text">{item.text}</p>
+      </figcaption>
+    </figure>
+  );
+}
+
 export default function Home() {
   const navigate = useNavigate();
   const [popularRoutes, setPopularRoutes] = useState([]);
@@ -70,7 +178,7 @@ export default function Home() {
     <div className="sm-home">
       <section className="sm-home-hero" aria-label="SmartMove Rwanda hero">
         <div className="sm-home-hero__bg" aria-hidden="true">
-          <img src={BUS_IMAGES.hero.src} alt={BUS_IMAGES.hero.alt} loading="eager" fetchPriority="high" decoding="async" />
+          <img src={BUS_IMAGES.hero.src} alt={BUS_IMAGES.hero.alt} loading="eager" fetchpriority="high" decoding="async" />
           <div className="sm-home-hero__overlay" />
         </div>
         <Container>
@@ -291,6 +399,30 @@ export default function Home() {
                 </Link>
               );
             })}
+          </div>
+        </Container>
+      </section>
+
+      <section className="sm-home-section sm-home-section--white" aria-label="Rwanda buses and Kigali gallery">
+        <Container>
+          <div className="sm-home-section__head">
+            <div>
+              <span className="sm-home-kicker">Rwanda on the move</span>
+              <h2 className="sm-home-h2">Buses, landmarks and the city of Kigali</h2>
+              <p className="sm-home-lead-dark">See the coaches that connect Rwanda and the places you will travel to, from the Kigali Convention Centre to the busy streets of the capital.</p>
+            </div>
+          </div>
+
+          <div className="sm-home-media-grid">
+            {VIDEOS.map((video) => (
+              <VideoCard key={video.title} item={video} />
+            ))}
+          </div>
+
+          <div className="sm-home-media-grid sm-home-media-grid--places">
+            {PLACES.map((place) => (
+              <PlaceCard key={place.title} item={place} />
+            ))}
           </div>
         </Container>
       </section>

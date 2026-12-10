@@ -191,7 +191,7 @@ export default function BookTrip() {
     <div className="sm-book-trip">
       <div className="sm-book-trip__hero">
         <div className="sm-book-trip__hero-bg" aria-hidden="true">
-          <img src={BUS_IMAGES.booking.src} alt={BUS_IMAGES.booking.alt} loading="eager" fetchPriority="high" decoding="async" />
+          <img src={BUS_IMAGES.booking.src} alt={BUS_IMAGES.booking.alt} loading="eager" fetchpriority="high" decoding="async" />
           <div className="sm-book-trip__hero-overlay" />
         </div>
         <Container>

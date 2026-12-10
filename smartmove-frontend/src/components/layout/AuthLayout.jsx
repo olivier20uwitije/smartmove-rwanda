@@ -15,7 +15,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
     <div className="sm-auth">
       <aside className="sm-auth__visual" aria-label="SmartMove travel">
-        <img src={BUS_IMAGES.hero.src} alt={BUS_IMAGES.hero.alt} loading="eager" fetchPriority="high" decoding="async" />
+        <img src={BUS_IMAGES.hero.src} alt={BUS_IMAGES.hero.alt} loading="eager" fetchpriority="high" decoding="async" />
         <div className="sm-auth__visual-overlay" />
         <div className="sm-auth__visual-inner">
           <Logo dark />

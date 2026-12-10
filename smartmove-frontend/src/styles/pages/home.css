@@ -94,6 +94,19 @@
 .sm-home-route-card__price { font-size:1rem; font-weight:800; color:#172337; }
 .sm-home-route-card__price span { display:block; font-size:.65rem; color:#667085; text-transform:uppercase; letter-spacing:.06em; font-weight:700; margin-bottom:.15rem; }
 .sm-home-route-card__go { width:36px; height:36px; border-radius:10px; background:#fff3eb; color:#ff6a00; display:flex; align-items:center; justify-content:center; }
+.sm-home-media-grid { display:grid; gap:1.15rem; grid-template-columns:1fr; }
+@media (min-width:768px){ .sm-home-media-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1100px){ .sm-home-media-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.sm-home-media-grid--places { margin-top:1.15rem; }
+.sm-home-media-card { margin:0; display:flex; flex-direction:column; background:#fff; border:1px solid #e5e7eb; border-radius:18px; overflow:hidden; box-shadow: var(--sm-shadow); transition: transform var(--sm-transition), box-shadow var(--sm-transition), border-color var(--sm-transition); }
+.sm-home-media-card:hover { transform: translateY(-3px); box-shadow: var(--sm-shadow-lift); border-color:#ffd6b8; }
+.sm-home-media-card__frame { position:relative; aspect-ratio:16/10; background:#172337; overflow:hidden; }
+.sm-home-media-card__frame img,
+.sm-home-media-card__frame video { width:100%; height:100%; object-fit:cover; display:block; }
+.sm-home-media-card__tag { position:absolute; top:.7rem; left:.7rem; display:inline-flex; align-items:center; gap:.35rem; padding:.32rem .62rem; border-radius:999px; background:rgba(23,35,55,.82); color:#fff; font-size:.66rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; backdrop-filter: blur(4px); }
+.sm-home-media-card__body { padding:1rem 1.15rem 1.25rem; }
+.sm-home-media-card__title { margin:0; font-size:1rem; font-weight:800; color:#172337; }
+.sm-home-media-card__text { margin-top:.4rem; color:#667085; font-size:.85rem; line-height:1.65; }
 .sm-home-cta { padding: 0 0 4.5rem; background:#fff; }
 .sm-home-cta__box { position:relative; overflow:hidden; border-radius:28px; background:#172337; color:#fff; padding:2rem; display:grid; gap:1.5rem; align-items:center; }
 @media (min-width:900px){ .sm-home-cta__box{ grid-template-columns: 1.1fr .9fr; padding:0; } }

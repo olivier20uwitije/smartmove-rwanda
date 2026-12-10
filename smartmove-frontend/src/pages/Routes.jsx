@@ -76,7 +76,7 @@ export default function Routes() {
     <div className="sm-routes">
       <section className="sm-routes-hero">
         <div className="sm-routes-hero__bg" aria-hidden="true">
-          <img src={BUS_IMAGES.road.src} alt={BUS_IMAGES.road.alt} loading="eager" fetchPriority="high" decoding="async" />
+          <img src={BUS_IMAGES.road.src} alt={BUS_IMAGES.road.alt} loading="eager" fetchpriority="high" decoding="async" />
           <div className="sm-routes-hero__overlay" />
         </div>
         <Container>

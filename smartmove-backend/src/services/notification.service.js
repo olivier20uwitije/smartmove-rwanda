@@ -25,8 +25,13 @@ function classifyEmailError(error) {
   const responseCode = Number(error?.responseCode || 0);
 
   if (code === 'EAUTH' || responseCode === 535) return 'SMTP_AUTH_FAILED';
-  if (['ECONNECTION', 'ETIMEDOUT', 'ESOCKET', 'EDNS', 'ECONNREFUSED'].includes(code)) {
+  if (['ECONNECTION', 'ETIMEDOUT', 'ESOCKET', 'EDNS', 'ECONNREFUSED', 'ABORTERROR'].includes(code)) {
     return 'SMTP_CONNECTION_FAILED';
+  }
+  if (code === 'ERESEND') {
+    if ([401, 403].includes(responseCode)) return 'SMTP_AUTH_FAILED';
+    if ([400, 422].includes(responseCode)) return 'RECIPIENT_REJECTED';
+    return 'EMAIL_SEND_FAILED';
   }
   if (code === 'EENVELOPE' || code === 'EMESSAGE') return 'RECIPIENT_REJECTED';
   return 'EMAIL_SEND_FAILED';
@@ -42,7 +47,7 @@ function failureResult(reason, extra = {}) {
   };
 }
 
-function getEmailConfig() {
+function getSmtpConfig() {
   const missing = [];
 
   if (!env.SMTP_HOST) missing.push('SMTP_HOST');
@@ -63,17 +68,44 @@ function getEmailConfig() {
   };
 }
 
+function getResendConfig() {
+  return {
+    configured: Boolean(env.RESEND_API_KEY),
+    key: env.RESEND_API_KEY,
+    from: env.EMAIL_FROM || 'SmartMove Rwanda <onboarding@resend.dev>',
+    replyTo: env.EMAIL_REPLY_TO || undefined,
+  };
+}
+
+function activeProvider() {
+  if (env.RESEND_API_KEY) return 'resend';
+  if (getSmtpConfig().configured) return 'smtp';
+  return null;
+}
+
 export function getEmailConfigurationStatus() {
-  const { configured, missing } = getEmailConfig();
-  return { configured, missing };
+  const provider = activeProvider();
+  if (provider) return { configured: true, missing: [], provider };
+
+  return { configured: false, missing: getSmtpConfig().missing, provider: null };
 }
 
 export function isEmailConfigured() {
-  return getEmailConfig().configured;
+  return activeProvider() !== null;
+}
+
+function emailSenderInfo() {
+  if (env.RESEND_API_KEY) {
+    const config = getResendConfig();
+    return { from: config.from, replyTo: config.replyTo };
+  }
+
+  const config = getSmtpConfig();
+  return { from: config.from, replyTo: config.replyTo };
 }
 
 function getTransporter() {
-  const config = getEmailConfig();
+  const config = getSmtpConfig();
 
   if (!config.configured) {
     return null;
@@ -98,6 +130,63 @@ function getTransporter() {
   });
 
   return cachedTransport;
+}
+
+async function sendViaResend({ from, replyTo, to, subject, text, html }) {
+  const recipients = Array.isArray(to) ? to : [to];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20_000);
+
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from,
+        to: recipients,
+        subject,
+        html,
+        text,
+        ...(replyTo ? { reply_to: replyTo } : {}),
+      }),
+      signal: controller.signal,
+    });
+
+    const payload = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const error = new Error(payload?.message || `Resend API error (${response.status})`);
+      error.code = 'ERESEND';
+      error.responseCode = response.status;
+      throw error;
+    }
+
+    return { messageId: payload.id, accepted: recipients, rejected: [] };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function deliverMail({ to, subject, text, html }) {
+  const provider = activeProvider();
+
+  if (!provider) {
+    const error = new Error('Email delivery is not configured on the server.');
+    error.code = 'ENOTCONFIGURED';
+    throw error;
+  }
+
+  const { from, replyTo } = emailSenderInfo();
+
+  if (provider === 'resend') {
+    return sendViaResend({ from, replyTo, to, subject, text, html });
+  }
+
+  const transporter = getTransporter();
+  return transporter.sendMail({ from, replyTo, to, subject, text, html });
 }
 
 function escapeHtml(value) {
@@ -187,18 +276,17 @@ function buildBrandedEmail({ title, intro, lines = [], ctaLabel, ctaUrl, footer 
 }
 
 export async function sendAppEmail({ to, subject, title, intro, lines, ctaLabel, ctaUrl, footer }) {
-  const { configured, missing, from, replyTo } = getEmailConfig();
+  const { configured, missing } = getEmailConfigurationStatus();
   if (!configured) {
-    logger.warn('App email not sent because SMTP is not configured', { missing, subject });
+    logger.warn('App email not sent because email delivery is not configured', { missing, subject });
     return failureResult('EMAIL_NOT_CONFIGURED', { missing });
   }
   if (!to) return failureResult('MISSING_RECIPIENT');
 
-  const transporter = getTransporter();
   const content = buildBrandedEmail({ title: title || subject, intro, lines, ctaLabel, ctaUrl, footer });
 
   try {
-    const info = await transporter.sendMail({ from, replyTo, to, subject, ...content });
+    const info = await deliverMail({ to, subject, ...content });
     const accepted = Array.isArray(info.accepted) ? info.accepted.length : 0;
     if (!accepted) return failureResult('RECIPIENT_REJECTED', { attempted: true });
     return { attempted: true, sent: true, messageId: info.messageId, accepted };
@@ -266,17 +354,21 @@ function buildInvitationMessage({
 }
 
 export async function verifyEmailTransport() {
-  const { configured, missing } = getEmailConfigurationStatus();
+  const provider = activeProvider();
 
-  if (!configured) {
-    return { ok: false, reason: 'EMAIL_NOT_CONFIGURED', missing };
+  if (!provider) {
+    return { ok: false, reason: 'EMAIL_NOT_CONFIGURED', missing: getSmtpConfig().missing };
+  }
+
+  if (provider === 'resend') {
+    return { ok: true, provider: 'resend' };
   }
 
   const transporter = getTransporter();
 
   try {
     await transporter.verify();
-    return { ok: true };
+    return { ok: true, provider: 'smtp' };
   } catch (error) {
     const reason = classifyEmailError(error);
     logger.error('SMTP connection verification failed', {
@@ -302,10 +394,10 @@ export async function sendStaffInvitationEmail({
   token,
   expiresAt,
 }) {
-  const { configured, missing, from, replyTo } = getEmailConfig();
+  const { configured, missing } = getEmailConfigurationStatus();
 
   if (!configured) {
-    logger.warn('Invitation email was not sent because SMTP is not configured', {
+    logger.warn('Invitation email was not sent because email delivery is not configured', {
       missing,
     });
     return failureResult('EMAIL_NOT_CONFIGURED', { missing });
@@ -315,7 +407,6 @@ export async function sendStaffInvitationEmail({
     return failureResult('MISSING_RECIPIENT');
   }
 
-  const transporter = getTransporter();
   const link = buildInvitationLink({ registerPath, token });
   const message = buildInvitationMessage({
     inviteeName,
@@ -328,12 +419,7 @@ export async function sendStaffInvitationEmail({
   });
 
   try {
-    const info = await transporter.sendMail({
-      from,
-      replyTo,
-      to,
-      ...message,
-    });
+    const info = await deliverMail({ to, ...message });
 
     const accepted = Array.isArray(info.accepted) ? info.accepted.length : 0;
 

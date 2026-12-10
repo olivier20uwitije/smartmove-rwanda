@@ -53,6 +53,21 @@ const envSchema = z.object({
   PAYMENT_WEBHOOK_TOLERANCE_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
   UPLOAD_DIR: z.string().trim().default('uploads'),
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(20).default(5),
+  RESEND_API_KEY: z.string().trim().optional(),
+  S3_BUCKET: z.string().trim().optional(),
+  S3_REGION: z.string().trim().default('auto'),
+  S3_ENDPOINT: z.string().trim().optional(),
+  S3_ACCESS_KEY_ID: z.string().trim().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
+  S3_PUBLIC_BASE_URL: z.string().trim().optional(),
+  S3_FORCE_PATH_STYLE: z.preprocess((value) => {
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+      if (normalized === 'true') return true;
+      if (normalized === 'false') return false;
+    }
+    return value;
+  }, z.boolean()).default(true),
 });
 
 const parsed = envSchema.safeParse(process.env);

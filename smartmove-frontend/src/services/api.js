@@ -1,15 +1,42 @@
 import axios from 'axios';
 import { AUTH_UNAUTHORISED_EVENT, clearAuthSession, readAuthSession } from '../utils/authStorage';
 
+const PRODUCTION_API_BASE_URL = 'https://smartmove-rwanda.onrender.com/api';
+const DEVELOPMENT_API_BASE_URL = 'http://localhost:5000/api';
+
+function normaliseApiBaseUrl(value) {
+  const candidate = String(value || '').trim().replace(/\/+$/, '');
+  if (!candidate) return null;
+
+  try {
+    const url = new URL(candidate);
+
+    if (!['http:', 'https:'].includes(url.protocol)) return null;
+
+    if (import.meta.env.PROD) {
+      const isLocalHost = ['localhost', '127.0.0.1', '0.0.0.0'].includes(url.hostname);
+      if (isLocalHost || url.protocol === 'http:') return null;
+    }
+
+    if (!url.pathname || url.pathname === '/') {
+      return `${candidate}/api`;
+    }
+  } catch {
+    return null;
+  }
+
+  return candidate;
+}
+
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || 'http://localhost:5000/api';
+  normaliseApiBaseUrl(import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL) ||
+  (import.meta.env.PROD ? PRODUCTION_API_BASE_URL : DEVELOPMENT_API_BASE_URL);
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: import.meta.env.PROD ? 60000 : 15000,
   headers: {
     Accept: 'application/json',
-    'Content-Type': 'application/json',
   },
 });
 

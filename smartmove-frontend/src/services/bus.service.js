@@ -2,10 +2,28 @@ import api, { API_BASE_URL } from './api';
 
 export function assetUrl(value) {
   if (!value) return null;
-  if (/^https?:\/\//i.test(value)) return value;
+
+  const raw = String(value);
+
+  if (/^(https?:)?\/\//i.test(raw)) {
+    const isSecurePage =
+      typeof window !== 'undefined' && window.location.protocol === 'https:';
+
+    if (isSecurePage && raw.startsWith('http://')) {
+      try {
+        const target = new URL(raw);
+        const isLocalHost = ['localhost', '127.0.0.1', '0.0.0.0'].includes(target.hostname);
+        if (!isLocalHost) return `https://${raw.slice('http://'.length)}`;
+      } catch {
+        return raw;
+      }
+    }
+
+    return raw.startsWith('//') ? `https:${raw}` : raw;
+  }
 
   const origin = API_BASE_URL.replace(/\/api\/?$/, '');
-  return `${origin}${value.startsWith('/') ? '' : '/'}${value}`;
+  return `${origin}${raw.startsWith('/') ? '' : '/'}${raw}`;
 }
 
 function buildFormData(values) {

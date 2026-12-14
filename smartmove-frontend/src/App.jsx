@@ -33,6 +33,7 @@ import AvailabilityPage from './pages/dashboard/AvailabilityPage';
 import ReconciliationPage from './pages/dashboard/ReconciliationPage';
 import PaymentSettingsPage from './pages/dashboard/PaymentSettingsPage';
 import BookTrip from './pages/BookTrip';
+import OfflineGate from './pwa/OfflineGate';
 
 const PAGE_TITLES = {
   '/': 'SmartMove Rwanda | Travel Across Rwanda with Confidence',
@@ -71,8 +72,9 @@ export default function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AuthProvider>
-        <TitleManager />
-        <Routes>
+        <OfflineGate>
+          <TitleManager />
+          <Routes>
           <Route element={<PublicRoute />}>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
@@ -113,6 +115,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
+        </OfflineGate>
       </AuthProvider>
     </BrowserRouter>
   );

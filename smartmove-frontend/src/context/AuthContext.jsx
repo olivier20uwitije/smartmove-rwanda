@@ -49,6 +49,10 @@ export function AuthProvider({ children }) {
       setError('');
       return next;
     } catch (requestError) {
+      if (requestError?.isNetworkError) {
+        setError(requestError.message);
+        return current;
+      }
       clearSession();
       setError(requestError.message);
       return null;

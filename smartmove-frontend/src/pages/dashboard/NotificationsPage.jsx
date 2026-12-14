@@ -6,6 +6,7 @@ import { timeAgo } from '../../utils/format';
 import Button from '../../components/common/Button';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage';
+import PushNotificationSettings from '../../pwa/PushNotificationSettings';
 import '../../styles/pages/notifications-page.css';
 
 export default function NotificationsPage() {
@@ -83,6 +84,8 @@ export default function NotificationsPage() {
       </div>
 
       {error && <ErrorMessage message={error} onRetry={load} />}
+
+      <PushNotificationSettings />
 
       <section className="overflow-hidden rounded-2xl border border-primary-100 bg-white shadow-card">
         <div className="flex items-center gap-2 border-b border-primary-100 p-3">

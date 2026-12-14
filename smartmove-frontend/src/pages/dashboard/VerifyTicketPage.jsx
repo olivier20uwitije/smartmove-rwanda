@@ -6,7 +6,9 @@ import { formatDateTime } from '../../utils/format';
 import Button from '../../components/common/Button';
 import Input from '../../components/common/Input';
 import ErrorMessage from '../../components/common/ErrorMessage';
+import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/dashboard/StatusBadge';
+import QrCameraScanner from '../../components/tickets/QrCameraScanner';
 import '../../styles/pages/verify-ticket-page.css';
 
 const RESULT_COPY = {
@@ -26,10 +28,10 @@ export default function VerifyTicketPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
-  async function verify(event) {
-    event.preventDefault();
-    const value = ticketNumber.trim();
+  async function submitVerification(rawValue) {
+    const value = String(rawValue ?? ticketNumber).trim();
     if (!value) {
       setError('Enter a ticket number or scanned QR value to verify.');
       return;
@@ -59,6 +61,17 @@ export default function VerifyTicketPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function verify(event) {
+    event.preventDefault();
+    submitVerification();
+  }
+
+  function handleScan(value) {
+    setScannerOpen(false);
+    setTicketNumber(value);
+    submitVerification(value);
   }
 
   const accepted = result?.result === 'ACCEPTED' || result?.ok === true;
@@ -98,6 +111,15 @@ export default function VerifyTicketPage() {
               autoComplete="off"
               autoFocus
             />
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => setScannerOpen(true)}
+            >
+              <Camera className="h-4 w-4" />
+              Scan QR with camera
+            </Button>
             <Input
               label="Trip/schedule ID (optional)"
               icon={Search}
@@ -110,7 +132,7 @@ export default function VerifyTicketPage() {
               <Search className="h-4 w-4" />
               {loading ? 'Verifying...' : 'Verify ticket'}
             </Button>
-            <p className="text-xs text-primary-500">Camera QR scan can be added with a device camera; manual/QR payload verification is active now and uses the same backend validation.</p>
+            <p className="text-xs text-primary-500">Camera scanning uses your device camera and the same secure backend validation. If camera access is unavailable, enter the ticket number or QR payload manually.</p>
           </form>
 
           <div className="mt-5 rounded-xl bg-surface-muted p-4">
@@ -198,6 +220,17 @@ export default function VerifyTicketPage() {
           )}
         </section>
       </div>
+
+      <Modal
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        title="Scan ticket QR"
+        description="Point your camera at the passenger's ticket QR code."
+      >
+        {scannerOpen && (
+          <QrCameraScanner onScan={handleScan} onCancel={() => setScannerOpen(false)} />
+        )}
+      </Modal>
     </div>
   );
 }

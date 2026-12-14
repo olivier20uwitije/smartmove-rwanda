@@ -28,6 +28,20 @@
     color: var(--sm-text);
     background: #ffffff;
     text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  #root {
+    min-height: 100%;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
   }
 
   h1,
@@ -53,6 +67,25 @@
   input[type='date']::-webkit-calendar-picker-indicator {
     cursor: pointer;
     opacity: 0.65;
+  }
+}
+
+/* Respect device safe-area insets (notches, gesture bars) in standalone mode */
+@supports (padding: env(safe-area-inset-top)) {
+  .sm-nav__topbar {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .sm-dash-topbar {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .sm-footer {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .sm-nav__mobile {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
   }
 }
 

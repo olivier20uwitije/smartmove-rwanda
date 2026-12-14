@@ -4,6 +4,7 @@ import { Menu, X, Phone } from 'lucide-react';
 import Button from '../common/Button';
 import Container from '../common/Container';
 import Logo from './Logo';
+import PwaInstallButton from '../../pwa/PwaInstallButton';
 import { NAV_LINKS } from '../../utils/constants';
 import '../../styles/pages/navbar.css';
 
@@ -42,6 +43,7 @@ export default function Navbar() {
             ))}
           </nav>
           <div className="sm-nav__actions">
+            <PwaInstallButton variant="ghost" size="sm" />
             <Button to="/login" variant="ghost" size="sm">Login</Button>
             <Button to="/trips" variant="primary" size="sm">Book a Trip</Button>
           </div>
@@ -60,6 +62,9 @@ export default function Navbar() {
                 </NavLink>
               ))}
             </nav>
+            <div className="mt-3">
+              <PwaInstallButton variant="outline" className="w-full" />
+            </div>
             <div className="sm-nav__mobile-actions">
               <Button to="/login" variant="outline" className="w-full">Login</Button>
               <Button to="/trips" variant="primary" className="w-full">Book a Trip</Button>

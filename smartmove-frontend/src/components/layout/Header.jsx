@@ -2,6 +2,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, ChevronDown, LogOut, Menu, Settings, UserRound } from 'lucide-react';
 import useAuth from '../../hooks/useAuth';
+import PwaInstallButton from '../../pwa/PwaInstallButton';
 import { getRoleDashboardPath } from '../../utils/roleRoutes';
 import { getInitials } from '../../utils/format';
 
@@ -51,6 +52,7 @@ export default function Header({ onMenu }) {
         </div>
 
         <div className="sm-dash-topbar__right">
+          <PwaInstallButton iconOnly className="sm-dash-iconbtn" />
           <Link to={`${dashboardPath}/notifications`} className="sm-dash-iconbtn" aria-label="Notifications">
             <Bell className="h-4 w-4" />
           </Link>

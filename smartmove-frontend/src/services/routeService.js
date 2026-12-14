@@ -46,7 +46,7 @@ function aggregateTrips(trips) {
 }
 
 export async function fetchRoutes({ from = '', to = '', query = '' } = {}) {
-  const response = await api.get('/availability/public/trips', { params: { passengers: 1 } });
+  const response = await api.get('/availability/public/trips', { params: { passengers: 1, days: 60 } });
   const data = response?.data?.data;
   const trips = Array.isArray(data?.trips) ? data.trips : [];
 
